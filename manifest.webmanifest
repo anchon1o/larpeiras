@@ -1,0 +1,17 @@
+{
+  "name": "Larpeiras!",
+  "short_name": "Larpeiras",
+  "description": "Puzzle de formigas larpeiras: come o pixel art cor a cor. 1200 niveis.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff1dc",
+  "theme_color": "#e63946",
+  "lang": "gl",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

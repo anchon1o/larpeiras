@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Larpeiras! · Ranking</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff1dc;--ink:#3b2416;--acc:#e63946}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.3 'Fredoka',system-ui,sans-serif;padding:14px}
+.wrap{max-width:460px;margin:0 auto;background:#fffaf2;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:repeating-linear-gradient(90deg,rgba(230,57,70,.14) 0 14px,transparent 14px 28px),repeating-linear-gradient(0deg,rgba(230,57,70,.14) 0 14px,transparent 14px 28px),#fffaf0;border-bottom:3px solid var(--ink)}
+.top img{width:44px;height:44px;border-radius:10px;border:2px solid var(--ink)}
+h1{margin:0;font-size:24px;color:var(--acc);text-shadow:2px 2px 0 var(--ink);line-height:1}
+.sub{font-size:13px;opacity:.75;margin-top:3px}
+ol{list-style:none;margin:0;padding:6px 10px 10px}
+li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:2px dashed #ead6bb}
+li:last-child{border-bottom:0}
+.pos{width:30px;height:30px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+li:nth-child(1) .pos{background:#e9a23b}li:nth-child(2) .pos{background:#9aa3a8}li:nth-child(3) .pos{background:#b5651d}
+.nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt{font-weight:700;color:var(--acc);white-space:nowrap}
+.lv{font-size:12px;opacity:.7;white-space:nowrap}
+.e{justify-content:center;opacity:.7;padding:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="larpeiras.png" alt=""><div><h1>Larpeiras!</h1><div class="sub" id="sub"></div></div></div>
+  <ol id="list"><li class="e">…</li></ol>
+</div>
+<script>
+{
+const SB_URL='https://pmvbllviitutbnoqpnrs.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtdmJsbHZpaXR1dGJub3FwbnJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4MTE3NTAsImV4cCI6MjEwNTM4Nzc1MH0.5WMnLv9oY3PXXLjCrxukt6qu2xkNwOvrkbcxYqUrdgo';
+const T={gl:{rk:'Ranking',pts:'puntos',lv:'niveis',empty:'Aínda non hai ninguén no ranking.',off:'Agora non se pode cargar o ranking.'},
+ ca:{rk:'Rànquing',pts:'punts',lv:'nivells',empty:'Encara no hi ha ningú al rànquing.',off:'Ara no es pot carregar el rànquing.'},
+ eu:{rk:'Sailkapena',pts:'puntu',lv:'maila',empty:'Oraindik ez dago inor sailkapenean.',off:'Orain ezin da sailkapena kargatu.'},
+ es:{rk:'Ranking',pts:'puntos',lv:'niveles',empty:'Todavía no hay nadie en el ranking.',off:'Ahora no se puede cargar el ranking.'}};
+const PK={pratos:{gl:'Pratos',ca:'Plats',eu:'Platerak',es:'Platos'},galicia:{gl:'Galicia',ca:'Galícia',eu:'Galizia',es:'Galicia'},museo:{gl:'Museo',ca:'Museu',eu:'Museoa',es:'Museo'},
+ bandeiras:{gl:'Bandeiras',ca:'Banderes',eu:'Banderak',es:'Banderas'},mapas:{gl:'Mapas do tesouro',ca:'Mapes del tresor',eu:'Altxor-mapak',es:'Mapas del tesoro'},paisaxes:{gl:'Paisaxes',ca:'Paisatges',eu:'Paisaiak',es:'Paisajes'},
+ mar:{gl:'Fondo do mar',ca:'Fons marí',eu:'Itsas hondoa',es:'Fondo del mar'},cidades:{gl:'Cidades',ca:'Ciutats',eu:'Hiriak',es:'Ciudades'},azulexos:{gl:'Azulexos',ca:'Rajoles',eu:'Azulejoak',es:'Azulejos'},
+ cosmos:{gl:'Cosmos',ca:'Cosmos',eu:'Kosmosa',es:'Cosmos'},monstros:{gl:'Monstriños',ca:'Monstrets',eu:'Munstrotxoak',es:'Monstruitos'},vidreiras:{gl:'Vidreiras',ca:'Vitralls',eu:'Beirateak',es:'Vidrieras'}};
+const q=new URLSearchParams(location.search);
+const lang=T[q.get('lang')]?q.get('lang'):'gl';
+const n=Math.max(1,Math.min(50,parseInt(q.get('n')||'10',10)||10));
+const p=PK[q.get('p')]?q.get('p'):null;
+const t=T[lang];document.documentElement.lang=lang;
+document.getElementById('sub').textContent='🏆 '+t.rk+(p?' · '+PK[p][lang]:'');
+const list=document.getElementById('list');
+function row(pos,name,big,small){const li=document.createElement('li');
+ const a=document.createElement('span');a.className='pos';a.textContent=pos;
+ const b=document.createElement('span');b.className='nm';b.textContent=name;
+ const c=document.createElement('span');c.className='pt';c.textContent=big;
+ const d=document.createElement('span');d.className='lv';d.textContent=small;
+ li.append(a,b,c,d);return li;}
+function msg(s){list.innerHTML='';const li=document.createElement('li');li.className='e';li.textContent=s;list.append(li);}
+const order=p?'colecs->'+p+'.desc.nullslast,puntos.desc':'puntos.desc,actualizado.asc';
+fetch(SB_URL+'/rest/v1/larp_ranking?select=nome,puntos,niveis,colecs&order='+order+'&limit='+n,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+ .then(r=>{if(!r.ok)throw 0;return r.json();})
+ .then(rows=>{if(p)rows=rows.filter(r=>r.colecs&&r.colecs[p]);if(!rows.length)return msg(t.empty);list.innerHTML='';
+  rows.forEach((r,i)=>list.append(p?row(i+1,r.nome,(r.colecs[p]||0)+'/100',''):row(i+1,r.nome,r.puntos+' '+t.pts,r.niveis+' '+t.lv)));})
+ .catch(()=>msg(t.off));
+}
+</script>
+</body>
+</html>
