@@ -1,7 +1,7 @@
 # Larpeiras!
 
 Puzzle de hormigas larpeiras: te comes el pixel art color a color.
-12 colecciones × 100 niveles. En gallego, catalán, euskera y castellano. *by ancho*
+12 colecciones × 100 niveles, más 10 niveles extremos por colección que se desbloquean al completar sus 100. En gallego, catalán, euskera y castellano. *by ancho*
 
 ## Archivos
 
@@ -21,7 +21,7 @@ Ya está configurado:
 - función `larp_gardar`: es lo único que puede escribir y valida los datos;
 - la lectura es pública, pero no se ve el identificador interno de cada jugador.
 
-Puntos: Fácil = 1, Normal = 2, Difícil = 3 (máximo 2.700).
+Puntos: Fácil = 1, Normal = 2, Difícil = 3, Extremo = 5 (máximo 3.300).
 
 Ids de colección para `p`: pratos, galicia, museo, bandeiras, mapas, paisaxes, mar, cidades, azulexos, cosmos, monstros, vidreiras.
 

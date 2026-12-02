@@ -60,7 +60,7 @@ const order=p?'colecs->'+p+'.desc.nullslast,puntos.desc':'puntos.desc,actualizad
 fetch(SB_URL+'/rest/v1/larp_ranking?select=nome,puntos,niveis,colecs&order='+order+'&limit='+n,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
  .then(r=>{if(!r.ok)throw 0;return r.json();})
  .then(rows=>{if(p)rows=rows.filter(r=>r.colecs&&r.colecs[p]);if(!rows.length)return msg(t.empty);list.innerHTML='';
-  rows.forEach((r,i)=>list.append(p?row(i+1,r.nome,(r.colecs[p]||0)+'/100',''):row(i+1,r.nome,r.puntos+' '+t.pts,r.niveis+' '+t.lv)));})
+  rows.forEach((r,i)=>list.append(p?row(i+1,r.nome,(r.colecs[p]||0)+'/110',''):row(i+1,r.nome,r.puntos+' '+t.pts,r.niveis+' '+t.lv)));})
  .catch(()=>msg(t.off));
 }
 </script>
