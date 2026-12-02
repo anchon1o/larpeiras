@@ -28,3 +28,8 @@ Ids de colección para `p`: pratos, galicia, museo, bandeiras, mapas, paisaxes, 
 ## Larpeiros (comedores)
 
 Además de la hormiga, algunas colecciones desbloquean un comedor al completar 25 niveles: Larpán (Platos), caracol (Galicia), oruga (Paisajes), ratoncito (Ciudades), piraña (Fondo del mar) y dientes de cuerda (Monstruitos). Son solo estéticos (no cambian las reglas).
+
+## Comodines
+
+Hueco extra ➕, Deshacer ↩️, Lupa 🔍, Barajar 🔀, Atajo ⚡, Picahielo 🔨 y Llave maestra 🗝️.
+Se empieza con uno de cada; se gana uno al azar cada 5 niveles completados y un cofre de 3 al desbloquear un comedor. Máximo 3 de cada tipo. No se pueden usar en los niveles extremos.
