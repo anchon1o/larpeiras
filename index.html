@@ -261,7 +261,7 @@ function nearestPal(h){if(QCACHE[h])return QCACHE[h];var a=toLab(h),best=0,bd=1e
 /* fusiona cores demasiado parecidas en OKLab (as menos usadas van á máis usada próxima) */
 function mergeLab(im,thr){var cnt={};im.g.forEach(function(v){if(v)cnt[v]=(cnt[v]||0)+1;});
  var cols=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}),lab={},map={},kept=[];cols.forEach(function(h){lab[h]=toLab(h);});
- cols.forEach(function(h){var a=lab[h],best=null,bd=thr;for(var j=0;j<kept.length;j++){var b=lab[kept[j]],d=Math.sqrt((a[0]-b[0])*(a[0]-b[0])*1.4+(a[1]-b[1])*(a[1]-b[1])+(a[2]-b[2])*(a[2]-b[2]));if(d<bd){bd=d;best=kept[j];}}if(best)map[h]=best;else kept.push(h);});
+ cols.forEach(function(h){var a=lab[h],best=null,bd=thr;for(var j=0;j<kept.length;j++){var b=lab[kept[j]],d=Math.sqrt((a[0]-b[0])*(a[0]-b[0])*1.4+((a[1]-b[1])*(a[1]-b[1])+(a[2]-b[2])*(a[2]-b[2]))*1.8);if(d<bd){bd=d;best=kept[j];}}if(best)map[h]=best;else kept.push(h);});
  for(var i=0;i<im.g.length;i++){var v=im.g[i];if(v&&map[v])im.g[i]=map[v];}return im;}
 function quantize(im){for(var i=0;i<im.g.length;i++){var v=im.g[i];if(v)im.g[i]=nearestPal(v);}return im;}
 
@@ -772,9 +772,18 @@ function joinNames(arr,l){var cj={gl:' e ',ca:' i ',eu:' eta ',es:' y '}[l];if(a
 function nmOf(nm,l){return typeof nm==='string'?nm:(typeof nm==='function'?nm(l):nm[l]);}
 function pickScene(seed,pool){var r=rngF(seed),n=2+Math.floor(r()*3),used=[],items=[];while(items.length<n){var j=Math.floor(r()*pool.length);if(used.indexOf(j)<0){used.push(j);items.push(pool[j]);}}return {r:r,n:n,items:items};}
 function sceneNames(seed,pool){return pickScene(seed,pool).items.map(function(it){return it[1];});}
+function trimIm(src){var W=src.W,H=src.H,a=W,b=H,c=-1,d=-1;for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(src.g[y*W+x]){if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>d)d=y;}return c<0?{x:0,y:0,w:W,h:H}:{x:a,y:b,w:c-a+1,h:d-b+1};}
+/* pega un prato dentro dunha caixa, sen pisar os outros, cun contorno escuro para separalo */
+function pasteBox(dst,src,bx0,by0,bx1,by1,flip,mask,line){var t=trimIm(src),bw=bx1-bx0,bh=by1-by0,sc=Math.min(bw/t.w,bh/t.h),w=t.w*sc,h=t.h*sc,x0=bx0+(bw-w)/2,y0=by1-h;
+ for(var y=Math.max(0,Math.floor(y0));y<Math.min(dst.H,Math.ceil(y0+h));y++)for(var x=Math.max(0,Math.floor(x0));x<Math.min(dst.W,Math.ceil(x0+w));x++){
+  var sx=Math.floor((x+.5-x0)/sc),sy=Math.floor((y+.5-y0)/sc);if(sx<0||sy<0||sx>=t.w||sy>=t.h)continue;if(flip)sx=t.w-1-sx;var v=src.g[(sy+t.y)*src.W+sx+t.x];if(v){dst.g[y*dst.W+x]=v;mask[y*dst.W+x]=1;}}
+ var W=dst.W,add=[];for(var i=0;i<dst.g.length;i++){if(mask[i])continue;var x2=i%W,y2=(i/W)|0;
+  if((x2>0&&mask[i-1]===1)||(x2<W-1&&mask[i+1]===1)||(y2>0&&mask[i-W]===1)||(y2<dst.H-1&&mask[i+W]===1))add.push(i);}
+ add.forEach(function(i){dst.g[i]=line;mask[i]=2;});for(i=0;i<mask.length;i++)if(mask[i]===1)mask[i]=3;}
 function sceneTable(seed,pool){var P=pickScene(seed,pool),r=P.r,n=P.n,items=P.items;
- var bg=tableBg(seed+1),slots=n===2?[[.28,.8],[.72,.86]]:n===3?[[.2,.62],[.52,.95],[.8,.6]]:[[.25,.48],[.75,.5],[.27,.97],[.74,.98]];
- items.forEach(function(it,k){var src=it[2]()||I;var h=n===2?.62:n===3?.5:.45;paste(bg,src,slots[k][0]+(r()-.5)*.06,slots[k][1],h,r()<.3);});I=bg;return {im:bg,names:items.map(function(it){return it[1];})};}
+ var bg=tableBg(seed+1),W=bg.W,H=bg.H,mask=new Uint8Array(W*H),line='#4a2c17';
+ var boxes=n===2?[[2,4,25,37],[27,4,50,37]]:n===3?[[2,2,25,19],[27,2,50,19],[14,21,38,38]]:[[2,2,25,19],[27,2,50,19],[2,21,25,38],[27,21,50,38]];
+ items.forEach(function(it,k){var src=it[2]()||I,b=boxes[k],j=(r()-.5)*2;pasteBox(bg,src,b[0]+j,b[1],b[2]+j,b[3],r()<.3,mask,line);});I=bg;return {im:bg,names:items.map(function(it){return it[1];})};}
 var MOOD={gl:['de día','ao solpor','de noite','con neve','no outono'],ca:['de dia','a la posta de sol','de nit','amb neu','a la tardor'],eu:['egunez','ilunabarrean','gauez','elurretan','udazkenean'],es:['de día','al atardecer','de noche','con nieve','en otoño']};
 function sceneLand(seed,item){var bg=paisaxe(seed),r=rngF(seed+7);var src=item[2]()||I;paste(bg,src,.3+r()*.4,.99,.72+r()*.12,r()<.5);I=bg;return bg;}
 
