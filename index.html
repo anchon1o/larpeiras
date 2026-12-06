@@ -1426,9 +1426,13 @@ function cellC(i){var x=i%G.W,y=(i/G.W)|0;return [LY.bx+(x+.5)*LY.cell,LY.by+(y+
 
 /* camiño das formigas: oco → carreiro arredor do mantel → corredor baleiro → bloque */
 function antPath(i,k){
- var W=G.W,H=G.H,st=G.st,x=i%W,y=(i/W)|0,L=LY,cell=L.cell,P=cellC(i),side;
- if(st.cb[x]===y)side='b';else if(st.rl[y]===x)side=(x<W/2?'l':'r');else if(st.rr[y]===x)side='r';else side='t';
- if(side==='l'&&st.rl[y]!==x)side='r';
+ var W=G.W,H=G.H,st=G.st,x=i%W,y=(i/W)|0,sides=[];
+ /* só entra polos lados desde os que o bloque se ve en liña recta */
+ if(st.cb[x]===y)sides.push('b');if(st.ct[x]===y)sides.push('t');if(st.rl[y]===x)sides.push('l');if(st.rr[y]===x)sides.push('r');
+ if(!sides.length)sides=['b','t','l','r'];
+ var best=null;sides.forEach(function(sd){var p=antPathSide(i,k,sd);if(!best||p.tot<best.tot)best=p;});return best;}
+function antPathSide(i,k,side){
+ var L=LY,P=cellC(i);
  var ex=side==='b'?[P[0],L.ty1]:side==='t'?[P[0],L.ty0]:side==='l'?[L.tx0,P[1]]:[L.tx1,P[1]];
  var sx=slotX(k),en=[Math.max(L.tx0,Math.min(L.tx1,sx)),L.ty1],pts=[[sx,L.slotY-L.ts*.35],en];
  var Wt=L.tx1-L.tx0,Ht=L.ty1-L.ty0,Pm=2*(Wt+Ht);
