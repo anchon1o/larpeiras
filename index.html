@@ -1154,7 +1154,7 @@ function drawAnt(c,x,y,s,ang,body,tm,solid){
 /* ======== COMEDORES ======== */
 var EATERS=[
  {id:'ant',pack:null,nm:{gl:'Formiga',ca:'Formiga',eu:'Inurria',es:'Hormiga'}},
- {id:'larpan',pack:'pratos',nm:{gl:'Larpán',ca:'Larpán',eu:'Larpán',es:'Larpán'}},
+ {id:'larpan',pack:'pratos',nm:{gl:'Comecocos',ca:'Menjacocos',eu:'Kokojalea',es:'Comecocos'}},
  {id:'caracol',pack:'galicia',nm:{gl:'Caracol',ca:'Cargol',eu:'Barraskiloa',es:'Caracol'}},
  {id:'oruga',pack:'paisaxes',nm:{gl:'Eiruga',ca:'Eruga',eu:'Beldarra',es:'Oruga'}},
  {id:'rato',pack:'cidades',nm:{gl:'Ratiño',ca:'Ratolí',eu:'Sagutxoa',es:'Ratoncito'}},
@@ -1175,11 +1175,13 @@ function drawEater(c,type,x,y,s,ang,body,ph,solid){
  function eye(cx,cy,r){c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.stroke();c.fillStyle='#22223b';c.beginPath();c.arc(cx+r*.3,cy,r*.5,0,7);c.fill();}
  function teethRow(x0,x1,y0,dir,n){c.fillStyle='#fff';for(var k=0;k<n;k++){var a=x0+(x1-x0)*k/n,b=x0+(x1-x0)*(k+1)/n;c.beginPath();c.moveTo(a,y0);c.lineTo((a+b)/2,y0+dir*s*.12);c.lineTo(b,y0);c.closePath();c.fill();}}
  switch(type){
- case 'larpan':{var mo=s*(.05+open*.16);c.fillStyle=o;c.fillRect(-s*.2,s*.32,s*.12,s*.08);c.fillRect(s*.06,s*.32,s*.12,s*.08);
-  E(0,0,s*.4,s*.36,S.b);c.fillStyle=S.l;c.beginPath();c.ellipse(-s*.14,-s*.16,s*.13,s*.08,-.4,0,7);c.fill();
-  c.beginPath();c.ellipse(s*.12,s*.08,s*.24,mo,0,0,7);c.fillStyle='#7b1e3a';c.fill();c.stroke();
-  c.save();c.beginPath();c.ellipse(s*.12,s*.08,s*.24,mo,0,0,7);c.clip();teethRow(-s*.12,s*.36,s*.08-mo,1,4);teethRow(-s*.12,s*.36,s*.08+mo,-1,4);c.restore();
-  eye(-s*.02,-s*.16,s*.08);eye(s*.2,-s*.16,s*.08);break;}
+ case 'larpan':{/* comecocos: bola que abre e pecha a boca con calma */
+  if(Math.cos(ang)<0)c.scale(1,-1);var R=s*.4,m=.08+((Math.sin(t*1.3)+1)/2)*.62;
+  c.beginPath();c.moveTo(-R*.15,0);c.arc(0,0,R,m,Math.PI*2-m);c.closePath();c.fillStyle=S.b;c.fill();c.stroke();
+  c.save();c.beginPath();c.moveTo(-R*.15,0);c.arc(0,0,R,m,Math.PI*2-m);c.closePath();c.clip();
+  c.fillStyle=S.l;c.beginPath();c.ellipse(-R*.35,-R*.4,R*.38,R*.22,-.5,0,7);c.fill();c.fillStyle=S.d;c.beginPath();c.ellipse(-R*.1,R*.75,R*.8,R*.35,0,0,7);c.fill();c.restore();
+  c.beginPath();c.moveTo(-R*.15,0);c.arc(0,0,R,m,Math.PI*2-m);c.closePath();c.stroke();
+  c.fillStyle='#22223b';c.beginPath();c.arc(R*.12,-R*.5,R*.13,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(R*.16,-R*.55,R*.05,0,7);c.fill();break;}
  case 'oruga':{var n=6,sq=Math.sin(t*1.4),sp=s*.16*(1+sq*.22);for(var k=n-1;k>=0;k--){var xx=-k*sp+s*.3,yy=Math.sin(t*1.4-k*.9)*s*.05,r=s*(k===0?.17:.14);E(xx,yy,r,r,k%2?S.d:S.b);
    if(k>0){c.fillStyle=S.l;c.beginPath();c.arc(xx-r*.2,yy-r*.3,r*.3,0,7);c.fill();}}
   var hx=s*.3,hy=Math.sin(t*1.4)*s*.05;c.beginPath();c.moveTo(hx+s*.06,hy-s*.12);c.lineTo(hx+s*.16,hy-s*.24);c.moveTo(hx+s*.06,hy+s*.12);c.lineTo(hx+s*.16,hy+s*.24);c.stroke();
@@ -1398,7 +1400,7 @@ function start(g){resumeG();
  var lv=lvCache[ck],st=mkState(lv.base,lv.hp),slots=[];for(var k=0;k<lv.slots;k++)slots.push(null);
  G={g:g,base:lv.base,st:st,W:st.W,H:st.H,total:st.left,res:new Uint8Array(st.W*st.H),lock:lv.lock,key:lv.key,
   cols:lv.cols.map(function(c){return c.map(function(x){return {c:x.c,n:x.n,hidden:x.hidden};});}),
-  maxSlots:lv.slots,slots:slots,L:(function(){var l=mkState(lv.base,lv.hp);l.key=lv.key;return l;})(),Ls:[],resList:{},dirty:true,layer:null,ants:[],parts:[],shake:{},slotShake:0,extraUsed:false,over:false,stuckSince:0,endAt:0};
+  maxSlots:lv.slots,slots:slots,L:(function(){var l=mkState(lv.base,lv.hp);l.key=lv.key;return l;})(),P:mkState(lv.base,lv.hp),Ls:[],resList:{},dirty:true,layer:null,ants:[],parts:[],shake:{},slotShake:0,extraUsed:false,over:false,stuckSince:0,endAt:0};
  show('game');levelTips();
 }
 function layout(){
@@ -1426,7 +1428,7 @@ function cellC(i){var x=i%G.W,y=(i/G.W)|0;return [LY.bx+(x+.5)*LY.cell,LY.by+(y+
 
 /* camiño das formigas: oco → carreiro arredor do mantel → corredor baleiro → bloque */
 function antPath(i,k){
- var W=G.W,H=G.H,st=G.st,x=i%W,y=(i/W)|0,sides=[];
+ var W=G.W,H=G.H,st=G.P,x=i%W,y=(i/W)|0,sides=[];
  /* só entra polos lados desde os que o bloque se ve en liña recta */
  if(st.cb[x]===y)sides.push('b');if(st.ct[x]===y)sides.push('t');if(st.rl[y]===x)sides.push('l');if(st.rr[y]===x)sides.push('r');
  if(!sides.length)sides=['b','t','l','r'];
@@ -1501,7 +1503,7 @@ function bTry(id,ok2){var now=clk();
  else if(id==='undo'){var lt=G.lastTake,k=lt?G.slots.indexOf(lt.slot):-1;var ls=G.Ls.filter(function(x){return x.gs===lt.slot;})[0];if(k>=0&&ls&&ls.rem===lt.slot.n&&lt.slot.inflight===0&&!lt.slot.q.length){G.Ls.splice(G.Ls.indexOf(ls),1);G.slots[k]=null;G.cols[lt.ci].unshift(lt.tile);G.lastTake=null;ok=true;}}
  else if(id==='lens'||id==='shuffle'){if(G.cols.some(function(c){return c.length>1;})){G.armed=id;say(t('b_'+id));tone(700,900,.06,.05);return;}}
  else if(id==='atajo'){if(G.cols.some(function(c,ci){return c.length&&ci!==G.lock;})){G.atajoNext=true;ok=true;}}
- else if(id==='ice'){if(G.st.hp.some(function(h){return h>1;})){for(var i=0;i<G.st.hp.length;i++){if(G.st.hp[i]>1)G.st.hp[i]=1;if(G.L.hp[i]>1)G.L.hp[i]=1;}G.dirty=true;ok=true;}}
+ else if(id==='ice'){if(G.st.hp.some(function(h){return h>1;})){for(var i=0;i<G.st.hp.length;i++){if(G.st.hp[i]>1)G.st.hp[i]=1;if(G.L.hp[i]>1)G.L.hp[i]=1;if(G.P.hp[i]>1)G.P.hp[i]=1;}G.dirty=true;ok=true;}}
  else if(id==='key'){if(G.lock>=0){G.lock=-1;G.key=-1;ok=true;}}
  if(!ok){say(t('bNo'));tone(160,120,.1,.06,'square');return;}
  useB(id);
@@ -1530,8 +1532,8 @@ function update(now){
  for(k=0;k<G.slots.length;k++){
   s=G.slots[k];if(!s||now<s.readyAt)continue;
   if(s.rem>0&&now>=s.next){
-   var i=-1;if(s.q&&s.q.length){var hq=s.q[0],hc=G.st.g[hq];if(s.atajo||(hc&&G.st.ex[hc]&&G.st.ex[hc].has(hq))){i=s.q.shift();}}
-   if(i>=0){G.res[i]=1;G.resList[i]=1;s.rem--;s.inflight++;s.waiting=false;var path=antPath(i,k);
+   var i=-1;if(s.q&&s.q.length){if(s.atajo)i=s.q.shift();else for(var qj=0;qj<s.q.length;qj++){var hq=s.q[qj],hc=G.P.g[hq];if(hc&&G.P.ex[hc]&&G.P.ex[hc].has(hq)){i=s.q.splice(qj,1)[0];break;}}}
+   if(i>=0){G.res[i]=1;G.resList[i]=1;s.rem--;s.inflight++;s.waiting=false;var path=antPath(i,k);bite(G.P,i);
     G.ants.push({path:path,t0:now,dur:path.tot/pxms,c:s.c,i:i,slot:s,off:(Math.random()-.5)*LY.m*.3});
     s.next=now+90/sp;
    }else{s.waiting=true;if(now-s.readyAt>1200)tip('tipWait');}
