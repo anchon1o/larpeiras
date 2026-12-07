@@ -1638,10 +1638,9 @@ function draw(now){
  // bloques (capa en caché)
  if(G.dirty||!G.layer){renderLayer();G.dirty=false;}
  c.drawImage(G.layer,L.bx-2,L.by-2,L.bw+cell+4,L.bh+cell+4);
- /* xeo: cada pouco pasa un brillo diagonal polos bloques conxelados */
- (function(){var hp=G.st.hp,g=G.st.g,W=G.W,T=(now*.0011)%4.2;if(T>1.6)return;var span=(G.W+G.H);c.save();
-  for(var i=0;i<hp.length;i++){if(hp[i]<2||!g[i])continue;var x=i%W,y=(i/W)|0,d=T*span/1.6-(x+y)*.55;if(d<0||d>3)continue;var al=Math.sin(d/3*Math.PI)*.75;
-   c.fillStyle='rgba(255,255,255,'+al.toFixed(3)+')';c.fillRect(L.bx+x*cell,L.by+y*cell,cell,cell);}c.restore();})();
+ /* xeo: cada poucos segundos todos os bloques conxelados brillan á vez */
+ (function(){var hp=G.st.hp,g=G.st.g,W=G.W,T=(now*.001)%3.5;if(T>.7)return;var al=Math.sin(T/.7*Math.PI)*.55;c.save();c.fillStyle='rgba(255,255,255,'+al.toFixed(3)+')';
+  for(var i=0;i<hp.length;i++){if(hp[i]<2||!g[i])continue;var x=i%W,y=(i/W)|0;c.fillRect(L.bx+x*cell,L.by+y*cell,cell,cell);}c.restore();})();
  c.fillStyle='rgba(59,36,22,.35)';
  for(var ri in G.resList){var i=+ri,pp=Math.sin(now*.03+i)*.5+.5;c.globalAlpha=.25+pp*.3;c.fillRect(L.bx+(i%G.W)*cell,L.by+((i/G.W)|0)*cell,cell,cell);}
  c.globalAlpha=1;
