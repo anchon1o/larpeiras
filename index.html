@@ -243,6 +243,12 @@ function buildLevel(L,mode){
  for(var a=0;a<16;a++){var r=genLevel(base,P,seed+a*131,muls[a%muls.length]*Math.max(.3,1-Math.floor(a/8)*.3));
   var ok=solve(r,P.slots)||dfsSolve(r,P.slots,P.mode===2?2500:1200);if(!ok)continue;
   if(P.naiveMax>=1)return r;var nr=naiveRate(r,P.slots,10,seed+a);if(nr<=P.naiveMax)return r;if(nr<bestR){bestR=nr;best=r;}}
+ /* se segue sendo doado de máis, proba versións máis mesturadas e queda coa máis difícil */
+ if(best&&P.mode>=1&&bestR>P.naiveMax+.1){var Q={};for(var k0 in P)Q[k0]=P[k0];Q.merge=Math.min(.9,P.merge+.25);Q.tiles=Math.round(P.tiles*1.35);Q.shuffle=P.shuffle*1.3;
+  for(a=0;a<16;a++){var r2=genLevel(base,Q,seed+5000+a*131,muls[a%muls.length]);if(solve(r2,P.slots))continue;if(!dfsSolve(r2,P.slots,2500))continue;var n2=naiveRate(r2,P.slots,10,seed+a);if(n2<bestR){bestR=n2;best=r2;if(n2<=P.naiveMax)break;}}}
+ /* e se aínda é moi doado (poucas cores grandes, coma nas bandeiras), un oco menos */
+ if(best&&P.mode>=1&&bestR>P.naiveMax+.2&&P.slots>3){var N2=P.slots-1,Q2={};for(var k1 in P)Q2[k1]=P[k1];Q2.slots=N2;Q2.merge=Math.min(.9,P.merge+.15);
+  for(a=0;a<16;a++){var r3=genLevel(base,Q2,seed+9000+a*131,muls[a%muls.length]);r3.slots=N2;if(!(solve(r3,N2)||dfsSolve(r3,N2,2500)))continue;var n3=naiveRate(r3,N2,10,seed+a);if(n3<bestR){bestR=n3;best=r3;if(n3<=P.naiveMax+.1)break;}}}
  if(best)return best;
  for(a=0;a<20;a++){var z=genLevel(base,P,seed+999+a,.4-a*.02);z.lock=-1;z.key=-1;if(solve(z,P.slots))return z;}
  var P2={};for(var k in P)P2[k]=P[k];P2.shuffle=0;P2.lock=false;return genLevel(base,P2,seed,0);
@@ -1048,7 +1054,21 @@ function seeded(n,f){return Array.from({length:n},function(_,i){return f(i);});}
 var FOODPOOL=PRATOS.filter(function(p){return ['tarta','tortilla','melon','burger'].indexOf(p[0])<0;});
 var GALFOOD=GALICIA.filter(function(p){return ['pementos','cunca','tetilla','empanada','polbo','sardinas','castanas','queimada','percebes'].indexOf(p[0])>=0;});
 var GALLAND=GALICIA.filter(function(p){return ['carballo','horreo','cruceiro','torre','faro','dorna','vaca','palloza','cacharela','muino','compana','meiga'].indexOf(p[0])>=0;});
-function flagItem(c,F){return {id:c,nm:function(l){if(FLAGNAMES[c])return FLAGNAMES[c][l];if(REGNAMES[c])return REGNAMES[c][l];var cc=c.replace('_','');try{return new Intl.DisplayNames([l,'es'],{type:'region'}).of(cc);}catch(e){return cc;}},build:F[c]};}
+/* bandeira ondeando nun mastro: dobras con luz e sombra (3 tons por cor), mastro de madeira e remate dourado */
+function waveFlag(f,seed){var fw=f.W,fh=f.H,A=Math.max(2,Math.round(fh*.14)),pw=3,x0=pw+1,y0=A+4,W=x0+fw+3,H=y0+fh+A+3+Math.round(fh*.3);
+ var g=new Array(W*H).fill(null),k=(2*Math.PI*(1.25+(seed%3)*.2))/fw,ph=(seed%7)*.6,cache={};
+ function tone(c,t){var key=c+t;if(!cache[key]){if(t>0)cache[key]=mixHex(c,'#fffbef',t>1?.55:.3);else{var f2=t<-1?.55:.76;cache[key]='#'+[1,3,5].map(function(i){var v=Math.round(parseInt(c.substr(i,2),16)*f2);return (v<16?'0':'')+v.toString(16);}).join('');}}return cache[key];}
+ for(var u=0;u<fw;u++){var amp=A*Math.min(1,.25+u/fw),off=amp*Math.sin(u*k+ph),sl=Math.cos(u*k+ph)*Math.min(1,.3+u/fw);
+  for(var v=0;v<fh;v++){var c=f.g[v*fw+u];if(!c)continue;var y=Math.round(y0+v+off),x=x0+u;if(y<0||y>=H)continue;
+   g[y*W+x]=sl>.75?tone(c,2):sl>.3?tone(c,1):sl<-.75?tone(c,-2):sl<-.3?tone(c,-1):c;}}
+ /* franxa dourada con borlas (arriba, abaixo e no extremo) */
+ var G1='#e0a92e',G2='#a86a12';function fr(x,y,c){if(x>=0&&y>=0&&x<W&&y<H&&!g[y*W+x])g[y*W+x]=c;}
+ for(u=0;u<fw;u++){var off2=Math.round((A*Math.min(1,.25+u/fw))*Math.sin(u*k+ph)),yt=y0+off2,yb=y0+fh-1+off2,x2=x0+u;fr(x2,yt-1,G1);fr(x2,yt-2,u%2?G2:G1);fr(x2,yb+1,G1);fr(x2,yb+2,u%2?G2:G1);}
+ var offE=Math.round(A*Math.sin((fw-1)*k+ph));for(v=-2;v<fh+2;v++){fr(x0+fw,y0+v+offE,G1);fr(x0+fw+1,y0+v+offE,v%2?G2:G1);}
+ for(var y=1;y<H;y++){g[y*W+0]='#5b3a1e';g[y*W+1]='#9a6a3a';g[y*W+2]='#c9965a';}
+ g[0*W+1]='#f2c14e';g[0*W+0]='#c98a1b';g[0*W+2]='#fff1a8';g[1*W+0]='#c98a1b';g[1*W+1]='#f2c14e';g[1*W+2]='#e0a92e';
+ return {W:W,H:H,g:g};}
+function flagItem(c,F){return {id:c,nm:function(l){if(FLAGNAMES[c])return FLAGNAMES[c][l];if(REGNAMES[c])return REGNAMES[c][l];var cc=c.replace('_','');try{return new Intl.DisplayNames([l,'es'],{type:'region'}).of(cc);}catch(e){return cc;}},build:function(){var f=F[c]()||I,sd=0;for(var q=0;q<c.length;q++)sd=sd*31+c.charCodeAt(q);return waveFlag(f,Math.abs(sd));}};}
 var PACKS=[
  {id:'pratos',nm:{gl:'Pratos',ca:'Plats',eu:'Platerak',es:'Platos'},items:PRATOS.map(function(p){return {id:p[0],nm:p[1],build:function(){return p[2]()||I;}};}).concat(seeded(NPACK-25,function(i){var s=5000+i*29;
    return {id:'s'+i,nm:function(l){return joinNames(sceneNames(s,FOODPOOL).map(function(n){return nmOf(n,l);}),l);},build:function(){return sceneTable(s,FOODPOOL).im;}};}))},
