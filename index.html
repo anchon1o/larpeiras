@@ -878,8 +878,6 @@ var FL2={
  HR:function(){h3('#ff0000',W_,'#171796');re(11,4,19,12,W_);pa(function(px,py,x,y){return px>=11&&px<19&&py>=4&&py<12&&(Math.floor(px-11)+Math.floor(py-4))%2===0;},'#ff0000');el(15,12,4,3,W_,'#171796');return I;},
  KR:function(){N(30,20);re(0,0,30,20,W_);ci(15,10,5,'#cd2e3a');pa(function(px,py){return Math.hypot(px-15,py-10)<=5&&(py>10+Math.sin((px-15)/5*Math.PI)*-1.5);},'#0047a0');
   [[6,4,.6],[24,4,-.6],[6,16,-.6],[24,16,.6]].forEach(function(p){for(var k=-1;k<=1;k++){var ox=Math.cos(p[2]+Math.PI/2)*k*1.2,oy=Math.sin(p[2]+Math.PI/2)*k*1.2;li(p[0]+ox-Math.cos(p[2])*2.2,p[1]+oy-Math.sin(p[2])*2.2,p[0]+ox+Math.cos(p[2])*2.2,p[1]+oy+Math.sin(p[2])*2.2,.8,K_);}});return I;},
- IL:function(){N(30,22);re(0,0,30,22,W_);re(0,2,30,5,'#0038b8');re(0,17,30,20,'#0038b8');pa(function(px,py){var a=inPoly(px,py,[[15,6],[19.5,13.5],[10.5,13.5]]),b=inPoly(px,py,[[15,16],[19.5,8.5],[10.5,8.5]]);
-  var a2=inPoly(px,py,[[15,7.6],[18.1,12.7],[11.9,12.7]]),b2=inPoly(px,py,[[15,14.4],[18.1,9.3],[11.9,9.3]]);return (a&&!a2)||(b&&!b2);},'#0038b8');return I;},
  IN:function(){h3('#ff9933',W_,'#138808');pa(function(px,py){var d=Math.hypot(px-15,py-10);return d<3&&d>2.2||(d<2.4&&Math.abs(Math.sin(Math.atan2(py-10,px-15)*6))<.25);},'#000080');return I;},
  PK:function(){N(30,20);re(0,0,30,20,'#01411c');re(0,0,7.5,20,W_);crescent(18,10,5.4,W_,'#01411c',1.8);star5(21.5,8,1.8,W_);return I;},
  MA:function(){N(30,20);re(0,0,30,20,'#c1272d');pa(function(px,py){var p=[];for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,r=k%2?2.4:6;p.push([15+Math.cos(a)*r,10.5+Math.sin(a)*r]);}var q=[];for(k=0;k<10;k++){a=-Math.PI/2+k*Math.PI/5;r=k%2?1.4:4.6;q.push([15+Math.cos(a)*r,10.5+Math.sin(a)*r]);}return inPoly(px,py,p)&&!inPoly(px,py,q);},'#006233');return I;},
@@ -887,6 +885,7 @@ var FL2={
  DZ:function(){N(30,20);re(0,0,15,20,'#006233');re(15,0,30,20,W_);pa(function(px,py){return Math.hypot(px-15,py-10)<=5&&Math.hypot(px-16.6,py-10)>4.1;},'#d21034');star5(18,10,1.8,'#d21034');return I;},
  CA:function(){VW(['#d52b1e',W_,'#d52b1e'],[1,2,1],32,16);po([[16,2],[17,4.5],[19,3.5],[18.5,7],[21,6],[20.5,8],[22,8.6],[18,11],[18.4,12.6],[16.4,12.2],[16.4,14.6],[15.6,14.6],[15.6,12.2],[13.6,12.6],[14,11],[10,8.6],[11.5,8],[11,6],[13.5,7],[13,3.5],[15,4.5]],'#d52b1e');return I;},
  MX:function(){v3('#006847',W_,'#ce1126');el(15,10,2.6,2.4,'#8a5a19');el(15,12.4,3,.8,'#5a8a3a');return I;},
+ PS:function(){N(30,15);re(0,0,30,5,'#141414');re(0,5,30,10,W_);re(0,10,30,15,'#149954');pa(function(px,py){return inPoly(px,py,[[0,0],[10.5,7.5],[0,15]]);},'#e4312b');return I;},
  UY:function(){var c=[];for(var k=0;k<9;k++)c.push(k%2?'#0038a8':W_);HW(c,[1,1,1,1,1,1,1,1,1],30,20);re(0,0,11,11,W_);pa(function(px,py){var d=Math.hypot(px-5.5,py-5.5),a=Math.atan2(py-5.5,px-5.5);return d<2.4||(d<4.5&&Math.abs(Math.sin(a*8))<.35);},'#fcd116');return I;},
  PY:function(){h3('#d52b1e',W_,'#0038a8');ci(15,10,2.4,'#0038a8',W_);ci(15,10,1.6,W_);ci(15,10,.8,'#fcd116');return I;},
  CR:function(){return HW(['#002b7f',W_,'#ce1126',W_,'#002b7f'],[1,1,2,1,1]);},HN:function(){h3('#0073cf',W_,'#0073cf');[[15,10],[11,8.5],[11,11.5],[19,8.5],[19,11.5]].forEach(function(p){star5(p[0],p[1],1,'#0073cf');});return I;},
@@ -900,7 +899,7 @@ FL2.EX_=function(){return h3('#00a650',W_,K_);};FL2.MD_=function(){N(30,20);re(0
 FL2.AR_=function(){var c=[];for(var k=0;k<9;k++)c.push(k%2?'#da121a':'#fcdd09');return HW(c,[1,1,1,1,1,1,1,1,1],30,20);};
 FL2.RI_=function(){return HW(['#d52b1e',W_,'#00a650','#fcd116'],[1,1,1,1]);};FL2.SC_=function(){N(30,20);re(0,0,30,20,'#005eb8');li(0,0,30,20,3,W_);li(30,0,0,20,3,W_);return I;};
 FL2.BZ_=function(){var c=[];for(var k=0;k<9;k++)c.push(k%2?W_:K_);HW(c,[1,1,1,1,1,1,1,1,1]);re(0,0,13,11.1,W_);[[3,3],[7,3],[11,3],[5,6.5],[9,6.5],[3,9.5],[7,9.5],[11,9.5]].forEach(function(p){re(p[0]-.5,p[1]-1,p[0]+.5,p[1]+1,K_);re(p[0]-1,p[1],p[0]+1,p[1]+.6,K_);});return I;};
-var REGNAMES={AS_:{gl:'Asturias',ca:'Astúries',eu:'Asturias',es:'Asturias'},AN_:{gl:'Andalucía',ca:'Andalusia',eu:'Andaluzia',es:'Andalucía'},CN_:{gl:'Canarias',ca:'Canàries',eu:'Kanariak',es:'Canarias'},
+var REGNAMES={PS:{gl:'Palestina',ca:'Palestina',eu:'Palestina',es:'Palestina'},AS_:{gl:'Asturias',ca:'Astúries',eu:'Asturias',es:'Asturias'},AN_:{gl:'Andalucía',ca:'Andalusia',eu:'Andaluzia',es:'Andalucía'},CN_:{gl:'Canarias',ca:'Canàries',eu:'Kanariak',es:'Canarias'},
  CB_:{gl:'Cantabria',ca:'Cantàbria',eu:'Kantabria',es:'Cantabria'},EX_:{gl:'Estremadura',ca:'Extremadura',eu:'Extremadura',es:'Extremadura'},MD_:{gl:'Madrid',ca:'Madrid',eu:'Madril',es:'Madrid'},
  AR_:{gl:'Aragón',ca:'Aragó',eu:'Aragoi',es:'Aragón'},RI_:{gl:'A Rioxa',ca:'La Rioja',eu:'Errioxa',es:'La Rioja'},SC_:{gl:'Escocia',ca:'Escòcia',eu:'Eskozia',es:'Escocia'},BZ_:{gl:'Bretaña',ca:'Bretanya',eu:'Bretainia',es:'Bretaña'}};
 var BANDEIRAS2=['AT','PL','ID','UA2','NL','RU','RO','IT2','HU','BG','LU','LT','EE','LV','PE','NG','ML','GN','CI','BO','CO','GA','SL','YE','AM','TH','CR','GM','MU','BD','PW','JP2','DK','IS','FO','BJ','MG','AE','KW','CZ','BS','BW','LA','VN','SO','GH','CM','SN','BF','EG','SY','EC','VE','PY','HN','HT','DO','PA','GE','CG','TZ','TT','GY','PH','PR','HR','IN','PK','MA','TN','DZ','IL','KR','CN','CA','MX','UY','AS_','AN_','CN_','CB_','EX_','MD_','AR_','RI_','SC_','BZ_'].filter(function(c){return FL2[c];});
@@ -1091,7 +1090,7 @@ var PACKS=[
  {id:'vidreiras',nm:{gl:'Vidreiras',ca:'Vitralls',eu:'Beirateak',es:'Vidrieras'},items:seeded(NPACK,function(i){return {id:'v'+i,nm:num({gl:'Vidreira',ca:'Vitrall',eu:'Beirate',es:'Vidriera'},i+1),build:function(){return vitral(900+i*11);}};})}
 ];
 /* ---- 10 niveis extremos por colección (desbloquéanse ao completar os 100) ---- */
-var EXFLAGS=['US','BR','ZA','GB','KR','IL','CA','GY','UY','PH'];
+var EXFLAGS=['US','BR','ZA','GB','KR','PS','CA','GY','UY','PH'];
 function star(nm){return function(l){return lvName({nm:nm},l)+' ★';};}
 function extremeItems(P){var id=P.id;return seeded(10,function(k){var s=20000+k*97+id.length*1013,b,nm;
  if(id==='pratos'){b=function(){return sceneTable(s,FOODPOOL).im;};nm=function(l){return joinNames(sceneNames(s,FOODPOOL).map(function(n){return nmOf(n,l);}),l)+' ★';};}
