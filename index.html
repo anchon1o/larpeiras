@@ -203,12 +203,15 @@ function genLevel(base,P,seed,shufMul){
  cols.forEach(function(col){col.forEach(function(t,idx){t.hidden=idx>0&&rng()<P.hidden;});});
  var lock=-1,key=-1;
  /* cadeado: a chave é un bloque do debuxo; cando se ve desde o bordo, cómea calquera formiga */
- if(P.lock){var cand=[];cols.forEach(function(c,ci){if(c.length>=3)cand.push(ci);});if(cand.length>1){lock=cand[Math.floor(rng()*cand.length)];key=order[Math.floor(order.length*(.12+rng()*.3))];}}
+ if(P.lock){var cand=[];cols.forEach(function(c,ci){if(c.length>=3)cand.push(ci);});if(cand.length>1){cand.sort(function(a2,b2){return cols[a2].length-cols[b2].length;});lock=cand[Math.floor(rng()*Math.min(2,cand.length))];key=order[Math.floor(order.length*(.04+rng()*.14))];
+  /* a chave non conta para a súa cor (cómea de balde calquera formiga): quítase un bocado a unha ficha desa cor */
+  var kh=hp[key]||1;hp[key]=1;var kc0=base.g[key];
+  for(var kq=0;kq<kh;kq++){var bt=null,bc=-1;cols.forEach(function(col,ci){col.forEach(function(t){if(t.c===kc0&&(!bt||t.n>bt.n)){bt=t;bc=ci;}});});if(bt){bt.n--;if(bt.n<=0)cols[bc].splice(cols[bc].indexOf(bt),1);}}}}
  return {base:base,hp:hp,cols:cols,slots:P.slots,lock:lock,key:key};
 }
 /* ---- simulación abstracta ---- */
 function cloneSt(st){var ex={};for(var k in st.ex)ex[k]=new Set(st.ex[k]);return {key:st.key,W:st.W,H:st.H,g:st.g.slice(),out:st.out.slice(),left:st.left,hp:st.hp.slice(),ex:ex,rl:st.rl.slice(),rr:st.rr.slice(),ct:st.ct.slice(),cb:st.cb.slice()};}
-function settle(st,slots){var prog=true;while(prog){prog=false;for(var k=0;k<slots.length;k++){var s=slots[k];if(s.rem>0){var i=findTarget(st,s.c,null);if(i>=0){bite(st,i);s.rem--;prog=true;}}}}
+function settle(st,slots){var prog=true;while(prog){prog=false;for(var k=0;k<slots.length;k++){var s=slots[k];if(s.rem>0){var i=findTarget(st,s.c,null);if(i>=0){bite(st,i);if(i!==st.key)s.rem--;prog=true;}}}}
  return slots.filter(function(s){return s.rem>0;});}
 function initSim(lv){var st0=mkState(lv.base,lv.hp);st0.key=lv.key;return {st:st0,pos:lv.cols.map(function(){return 0;}),slots:[]};}
 function keyLocked(lv,S){return lv.lock>=0&&lv.key>=0&&!!S.st.g[lv.key];}
@@ -240,6 +243,8 @@ function buildExtreme(L,P,base,seed){var cols=0,cs={};base.g.forEach(function(v)
   if(!dfsSolve(r,Q.slots,4000))continue;
   bestS=nr;best=r;if(nr<=.0)break;}
  return best||buildLevel(L,2);}
+/* quitar o cadeado dun nivel xerado: a chave volve contar para a súa cor */
+function unlockLv(z,base){if(z.key>=0){var c0=base.g[z.key],t0=null;z.cols.forEach(function(col){col.forEach(function(t){if(!t0&&t.c===c0)t0=t;});});if(t0)t0.n++;else z.cols[0].push({c:c0,n:1});}z.lock=-1;z.key=-1;}
 function buildLevel(L,mode){
  var P=params(L.i,mode),base=L.build(),seed=L.g*7919+17+(mode||0)*101,best=null,bestR=2,muls=[1,1.25,.85,1.5,.7,1.1];
  if(P.mode===3)return buildExtreme(L,P,base,seed);
@@ -256,7 +261,7 @@ function buildLevel(L,mode){
  if(best&&P.mode>=1&&bestR>P.naiveMax+.2&&P.slots>3){var N2=P.slots-1,Q2={};for(var k1 in P)Q2[k1]=P[k1];Q2.slots=N2;Q2.merge=Math.min(.9,P.merge+.15);
   for(a=0;a<16;a++){var r3=genLevel(base,Q2,seed+9000+a*131,muls[a%muls.length]);r3.slots=N2;if(!(solve(r3,N2)||dfsSolve(r3,N2,2500)))continue;var n3=naiveRate(r3,N2,10,seed+a);if(n3<floorR)continue;if(n3<bestR){bestR=n3;best=r3;if(n3<=P.naiveMax+.1)break;}}}
  if(best)return best;
- for(a=0;a<20;a++){var z=genLevel(base,P,seed+999+a,.4-a*.02);z.lock=-1;z.key=-1;if(solve(z,P.slots))return z;}
+ for(a=0;a<20;a++){var z=genLevel(base,P,seed+999+a,.4-a*.02);unlockLv(z,base);if(solve(z,P.slots))return z;}
  var P2={};for(var k in P)P2[k]=P[k];P2.shuffle=0;P2.lock=false;return genLevel(base,P2,seed,0);
 }
 
@@ -1523,7 +1528,7 @@ function take(ci){
  G.stuckSince=0;tone(520,780,.06,.06);vib(16);if(G.hand){G.hand=false;tip('tipLine');}
 }
 /* estado lóxico: decide que bloques come cada bando no momento de tocar (igual ca o simulador que valida os niveis) */
-function logicSettle(){var prog=true;while(prog){prog=false;for(var k=0;k<G.Ls.length;k++){var s=G.Ls[k];if(s.rem>0){var i=findTarget(G.L,s.c,null);if(i<0&&s.atajo)i=findAny(G.L,s.c,null);if(i>=0){bite(G.L,i);s.rem--;s.gs.q.push(i);prog=true;}}}}
+function logicSettle(){var prog=true;while(prog){prog=false;for(var k=0;k<G.Ls.length;k++){var s=G.Ls[k];if(s.rem>0){var i=findTarget(G.L,s.c,null);if(i<0&&s.atajo)i=findAny(G.L,s.c,null);if(i>=0){bite(G.L,i);if(i===G.L.key)s.gs.rem++;else s.rem--;s.gs.q.push(i);prog=true;}}}}
  G.Ls=G.Ls.filter(function(s){return s.rem>0;});}
 /* iconas dos comodíns (SVG propio, centrado) */
 var BI=(function(){var K='#3b2416';
