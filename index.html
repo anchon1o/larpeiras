@@ -1344,7 +1344,8 @@ $('#btnEat').onclick=function(){ac();showEaters();};
 $('#btnRk').onclick=function(){ac();showRanking();};
 $('#btnAcc').onclick=function(){ac();showConta();};
 var accOn=false;$('#btnAcc').style.display='none';
-fetch(SB_URL+'/rest/v1/rpc/larp_cargar',{method:'POST',headers:sbH(),body:JSON.stringify({p_token:''})}).then(function(r){if(r.ok){accOn=true;$('#btnAcc').style.display='';pullSync();}}).catch(function(){});document.addEventListener('visibilitychange',function(){if(document.hidden&&SAVE.conta){clearTimeout(syncT);pushSync();}});
+/* SB_URL defínese máis abaixo: hai que agardar a que remate o script */
+new Promise(function(f){setTimeout(f,0);}).then(function(){return fetch(SB_URL+'/rest/v1/rpc/larp_cargar',{method:'POST',headers:sbH(),body:JSON.stringify({p_token:''})});}).then(function(r){if(r.ok){accOn=true;$('#btnAcc').style.display='';pullSync();}}).catch(function(){});document.addEventListener('visibilitychange',function(){if(document.hidden&&SAVE.conta){clearTimeout(syncT);pushSync();}});
 var tTaps=[];$('h1').addEventListener('click',function(){var n=Date.now();tTaps=tTaps.filter(function(x){return n-x<2500;});tTaps.push(n);if(tTaps.length>=5){tTaps=[];testPrompt();}});
 function testPrompt(){var box=document.createElement('div');
  if(SAVE.test){showOv('[[tube]]','',null,[{l:'Saír do modo proba',f:function(){SAVE.test=false;save();hideOv();buildMenu();}},{l:t('rkClose'),sec:true,f:hideOv}]);$('#ovP').textContent='Modo proba activado: todo desbloqueado, comodíns infinitos e sen enviar puntos ao ranking.';return;}
