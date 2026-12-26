@@ -1345,7 +1345,7 @@ $('#btnRk').onclick=function(){ac();showRanking();};
 $('#btnAcc').onclick=function(){ac();showConta();};
 var accOn=false;$('#btnAcc').style.display='none';
 /* SB_URL defínese máis abaixo: hai que agardar a que remate o script */
-new Promise(function(f){setTimeout(f,0);}).then(function(){return fetch(SB_URL+'/rest/v1/rpc/larp_cargar',{method:'POST',headers:sbH(),body:JSON.stringify({p_token:''})});}).then(function(r){if(r.ok){accOn=true;$('#btnAcc').style.display='';pullSync();}}).catch(function(){});document.addEventListener('visibilitychange',function(){if(document.hidden&&SAVE.conta){clearTimeout(syncT);pushSync();}});
+new Promise(function(f){setTimeout(f,0);}).then(function(){return fetch(SB_URL+'/rest/v1/rpc/larp_cargar',{method:'POST',headers:sbH(),body:JSON.stringify({p_token:''})});}).then(function(r){if(r.ok){accOn=true;$('#btnAcc').style.display='';pullSync().then(cagVolta,cagVolta);}}).catch(function(){});document.addEventListener('visibilitychange',function(){if(document.hidden&&SAVE.conta){clearTimeout(syncT);pushSync();}});
 var tTaps=[];$('h1').addEventListener('click',function(){var n=Date.now();tTaps=tTaps.filter(function(x){return n-x<2500;});tTaps.push(n);if(tTaps.length>=5){tTaps=[];testPrompt();}});
 function testPrompt(){var box=document.createElement('div');
  if(SAVE.test){showOv('[[tube]]','',null,[{l:'Saír do modo proba',f:function(){SAVE.test=false;save();hideOv();buildMenu();}},{l:t('rkClose'),sec:true,f:hideOv}]);$('#ovP').textContent='Modo proba activado: todo desbloqueado, comodíns infinitos e sen enviar puntos ao ranking.';return;}
@@ -1407,6 +1407,16 @@ function resetLocal(){SAVE.done={};SAVE.unl={};SAVE.seenB={};SAVE.bag={slot:1,un
 function accErr(e){return t({existe:'eExiste',non:'eNon',pin:'ePin',bloq:'eBloq',nome:'eNome',pinl:'ePinL',sesion:'eSes',grande:'eNet'}[e]||'eNet');}
 function accForm(fields){return '<div class="accf">'+fields.map(function(f){return '<input id="'+f[0]+'" '+(f[2]?'type="password" ':'')+'maxlength="'+(f[2]?64:20)+'" autocomplete="'+f[3]+'" placeholder="'+esc(f[1])+'">';}).join('')+'</div><p class="bhint" id="accSt"></p>';}
 function ovHtml(title,html,btns){showOv(title,'',null,btns);var ovP=$('#ovP');ovP.innerHTML=rich(html);}
+/* conta única de Cagando (a conta de Larpeiras de sempre segue valendo) */
+function cagLib(cb){if(window.Cagando)return cb(window.Cagando);var s=document.createElement('script');s.src='https://cagar.vercel.app/conta.js';s.onload=function(){if(window.Cagando)cb(window.Cagando);};document.head.appendChild(s);}
+var CAGT={gl:'Entrar con Cagando',ca:'Entrar amb Cagando',eu:'Sartu Cagandorekin',es:'Entrar con Cagando'};
+function cagBtn(){cagLib(function(C){var bx=$('#accN');if(!bx||$('#accCag')||!C.visible('larpeiras'))return;var b=document.createElement('button');b.id='accCag';b.className='btn small';b.style.margin='6px auto 0';b.textContent=CAGT[SAVE.lang]||CAGT.gl;b.onclick=function(){C.entrar('larpeiras');};bx.closest('.accf').after(b);});}
+function cagVolta(){if(location.hash.indexOf('cag_codigo=')<0)return;cagLib(function(C){C.volta('larpeiras',function(r){
+ if(!r||!r.larpeiras){ovHtml(t('acc'),'<p>'+esc(t('eNet'))+'</p>',[{l:t('rkClose'),f:hideOv}]);return;}
+ var L=r.larpeiras,fin=function(){SAVE.conta={nome:L.nome,token:L.token,at:Date.now()};mergeData(L.datos,false);if(!SAVE.nome)SAVE.nome=L.nome;rawSave();pushSync();applyLang();
+  ovHtml(t('acc'),'<p class="acc">[[user]] <b>'+esc(L.nome)+'</b></p><p>'+esc(t('accWelcome'))+'</p>',[{l:t('rkClose'),f:hideOv}]);};
+ // se había outra conta aberta neste móbil, gárdase antes e non se mesturan
+ if(SAVE.conta&&SAVE.conta.token&&SAVE.conta.nome.toLowerCase()!==L.nome.toLowerCase())pushSync().then(function(ok){if(!ok){ovHtml(t('acc'),'<p>'+esc(t('eOut'))+'</p>',[{l:t('rkClose'),f:hideOv}]);return;}resetLocal();fin();});else fin();});});}
 function showConta(){
  if(SAVE.conta&&SAVE.conta.token){
   var last=SAVE.conta.at?t('accLast')+' '+new Date(SAVE.conta.at).toLocaleString():'';
@@ -1417,7 +1427,7 @@ function showConta(){
    {l:t('rkClose'),sec:true,f:hideOv}]);
   return;}
  ovHtml(t('acc'),'<p>'+esc(t('accTxt'))+'</p>'+accForm([['accN',t('accNome'),0,'username'],['accP',t('accPin'),1,'current-password']])+'<p class="bhint">'+esc(t('accWarn'))+'</p>',[
-  {l:t('accIn'),f:function(){accGo('larp_login');}},{l:t('accNew'),sec:true,f:function(){accGo('larp_crear');}},{l:t('rkClose'),sec:true,f:hideOv}]);}
+  {l:t('accIn'),f:function(){accGo('larp_login');}},{l:t('accNew'),sec:true,f:function(){accGo('larp_crear');}},{l:t('rkClose'),sec:true,f:hideOv}]);cagBtn();}
 function accGo(fn){var n=$('#accN').value.trim(),pw=$('#accP').value,st=$('#accSt');
  if(n.length<2||n.length>20){st.textContent=t('eNome');return;}if(pw.length<4){st.textContent=t('ePinL');return;}st.textContent='…';
  var args={p_nome:n,p_pin:pw};if(fn==='larp_crear')args.p_datos=packData();
