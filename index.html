@@ -239,9 +239,10 @@ function buildExtreme(L,P,base,seed){var cols=0,cs={};base.g.forEach(function(v)
   Q.slots=cols<=4?2:(cols>=8&&lvl>=2?3:(a%2?2:3));
   var r=genLevel(base,Q,seed+a*131,[1,1.4,1.8,1.2][a%4]*(1+lvl*.25));r.slots=Q.slots;
   if(solve(r,Q.slots))continue;
-  var nr=naiveRate(r,Q.slots,10,seed+a);if(nr>=bestS)continue;
+  /* duro pero non imposible: o xogador inxenuo debe gañar algunha vez (1-2 de cada 10) */
+  var nr=naiveRate(r,Q.slots,10,seed+a),sc=Math.abs(nr-.12)+(nr<.05?.2:0);if(sc>=bestS)continue;
   if(!dfsSolve(r,Q.slots,4000))continue;
-  bestS=nr;best=r;if(nr<=.0)break;}
+  bestS=sc;best=r;if(nr>=.1&&nr<=.2)break;}
  return best||buildLevel(L,2);}
 /* quitar o cadeado dun nivel xerado: a chave volve contar para a súa cor */
 function unlockLv(z,base){if(z.key>=0){var c0=base.g[z.key],t0=null;z.cols.forEach(function(col){col.forEach(function(t){if(!t0&&t.c===c0)t0=t;});});if(t0)t0.n++;else z.cols[0].push({c:c0,n:1});}z.lock=-1;z.key=-1;}
